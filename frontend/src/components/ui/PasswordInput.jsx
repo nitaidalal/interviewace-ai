@@ -42,6 +42,7 @@ export const PasswordInput = ({
   onChange,
   error,
   required,
+  disabled = false,
 }) => {
   const [visible, setVisible] = useState(false);
 
@@ -55,9 +56,11 @@ export const PasswordInput = ({
       onChange={onChange}
       error={error}
       required={required}
+      disabled={disabled}
       rightElement={
         <button
           type="button"
+          disabled={disabled}
           onClick={() => setVisible((v) => !v)}
           className="cursor-pointer transition-colors duration-200"
           style={{ color: "var(--color-text-muted)" }}

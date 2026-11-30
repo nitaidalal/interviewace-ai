@@ -1,3 +1,5 @@
+export const APP_NAME = "InterviewAceAi";
+
 export const ROUTES = {
   HOME: "/",
   LOGIN: "/login",

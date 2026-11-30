@@ -6,10 +6,11 @@ import Spinner from "../components/ui/Spinner.jsx";
 import PublicLayout from "../components/layout/PublicLayout.jsx";
 import AppLayout from "../components/layout/AppLayout.jsx";
 import FocusLayout from "../components/layout/FocusLayout.jsx";
+import AuthScreen from "../features/auth/AuthScreen.jsx";
+import LoginPage from "../pages/LoginPage.jsx";
+import RegisterPage from "../pages/RegisterPage.jsx";
 
 const HomePage = lazy(() => import("../pages/HomePage.jsx"));
-const LoginPage = lazy(() => import("../pages/LoginPage.jsx"));
-const RegisterPage = lazy(() => import("../pages/RegisterPage.jsx"));
 const DashboardPage = lazy(() => import("../pages/DashboardPage.jsx"));
 const ProfilePage = lazy(() => import("../pages/ProfilePage.jsx"));
 const InterviewSetupPage = lazy(
@@ -61,6 +62,10 @@ const AppRoutes = () => {
         {/* ── Public routes (with Navbar) ── */}
         <Route element={<PublicLayout />}>
           <Route path={ROUTES.HOME} element={<HomePage />} />
+        </Route>
+
+        {/* Standalone auth routes */}
+        <Route element={<AuthScreen />}>
           <Route path={ROUTES.LOGIN} element={<LoginPage />} />
           <Route path={ROUTES.REGISTER} element={<RegisterPage />} />
         </Route>
