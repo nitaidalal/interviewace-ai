@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import { PDFParse } from "pdf-parse";
 import ApiError  from '../utils/ApiError.js';
 import { generateAI } from '../utils/generateAI.js';
@@ -64,30 +65,31 @@ const atsService = {
         );
       }
 
-      // 4. Deduct credits
-      await creditService.deduct(userId, CREDIT_COSTS.ATS_ANALYSIS);
+      const analysis = await mongoose.connection.transaction(async (session) => {
+        await creditService.deduct(userId, CREDIT_COSTS.ATS_ANALYSIS, {
+          session,
+        });
 
-      // 5. Save to DB
-      const analysis = await atsRepository.create({
-        user: userId,
-        resumeText: trucatedText,
-        extractedText: extractedText,
-        atsScore: Math.min(100, Math.max(0, result.overallScore)),
-        atsReport: result.sections,
-        strengths: result.strengths ?? [],
-        improvements: result.improvements ?? [],
-        missingKeywords: result.missingKeywords ?? [],
+        const savedAnalysis = await atsRepository.create({
+          user: userId,
+          resumeText: trucatedText,
+          extractedText: extractedText,
+          atsScore: Math.min(100, Math.max(0, result.overallScore)),
+          atsReport: result.sections,
+          strengths: result.strengths ?? [],
+          improvements: result.improvements ?? [],
+          missingKeywords: result.missingKeywords ?? [],
+        }, { session });
+
+        await activityService.createResumeActivity({
+          userId,
+          resumeId: savedAnalysis._id,
+          score: savedAnalysis.atsScore,
+          session,
+        });
+        return savedAnalysis;
       });
 
-      activityService
-        .createResumeActivity({
-          userId,
-          resumeId: analysis._id,
-          score: analysis.atsScore,
-        })
-        .catch((err) => {
-          console.warn("⚠️  Failed to create resume activity:", err.message);
-        });
       return analysis;
     },
     async getHistory(userId, { page = 1, limit = 10 }) {

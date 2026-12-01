@@ -93,7 +93,11 @@ const interviewRepository = {
     return InterviewSession.findOne({ _id: id, user: userId });
   },
 
-  async markCompleted(id, { evaluation, endedAt, actualDuration }) {
+  async markCompleted(
+    id,
+    { evaluation, endedAt, actualDuration },
+    { session = null } = {},
+  ) {
     return InterviewSession.findOneAndUpdate(
       { _id: id, status: "active" },
       {
@@ -102,7 +106,7 @@ const interviewRepository = {
         endedAt,
         actualDuration,
       },
-      { returnDocument: "after" },
+      { returnDocument: "after", session },
     );
   },
 

@@ -90,6 +90,20 @@ const getCodingTimeLimitSeconds = (difficulty) =>
     return stack ? `${role} — ${stack}` : role;
   };
 
+const ensureInterviewActivity = (
+  userId,
+  interviewId,
+  session,
+  dbSession = null,
+) =>
+  activityService.createInterviewActivity({
+    userId,
+    interviewId,
+    title: buildInterviewTitle(session.settings),
+    score: Math.round((session.evaluation?.finalScore ?? 0) * 10),
+    session: dbSession,
+  });
+
 // ─── Interview Service ────────────────────────────────────────────
 
 const interviewService = {
@@ -351,6 +365,7 @@ const interviewService = {
     if (!session) throw new ApiError(404, "Interview session not found");
 
     if (session.status === "completed") {
+      await ensureInterviewActivity(userId, sessionId, session);
       return { alreadyCompleted: true, evaluation: session.evaluation };
     }
     await assertInterviewActive(session);
@@ -387,31 +402,32 @@ const interviewService = {
       evaluatedAt: new Date(),
     };
 
-    const completed = await interviewRepository.markCompleted(sessionId, {
-      evaluation,
-      endedAt,
-      actualDuration,
+    const completed = await mongoose.connection.transaction(async (dbSession) => {
+      const savedSession = await interviewRepository.markCompleted(
+        sessionId,
+        { evaluation, endedAt, actualDuration },
+        { session: dbSession },
+      );
+      if (!savedSession) return null;
+
+      await ensureInterviewActivity(
+        userId,
+        sessionId,
+        savedSession,
+        dbSession,
+      );
+      return savedSession;
     });
+
     if (!completed) {
       const latest = await interviewRepository.findByIdAndUser(sessionId, userId);
       if (!latest) throw new ApiError(404, "Interview session not found");
       if (latest.status === "completed") {
+        await ensureInterviewActivity(userId, sessionId, latest);
         return { alreadyCompleted: true, evaluation: latest.evaluation };
       }
       await assertInterviewActive(latest);
     }
-
-    const interviewTitle = buildInterviewTitle(session.settings);
-    activityService
-      .createInterviewActivity({
-        userId,
-        interviewId: sessionId,
-        title: interviewTitle,
-        score: Math.round(finalScore * 10),
-      })
-      .catch((err) => {
-        console.warn("⚠️  Failed to create interview activity:", err.message);
-      });
 
     return { evaluation: completed.evaluation, sessionId };
   },

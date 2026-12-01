@@ -4,13 +4,31 @@ import ApiError from "../utils/ApiError.js";
 const VALID_TYPES = ["all", "interview", "resume", "programming"];
 const MAX_LIMIT = 50;
 
-const validateParams = (page, limit, type) => {
-    const p = parseInt(page) || 1;
-    if (p < 1) throw new ApiError(400, "Page must be a positive integer");
-    const l = Math.min(parseInt(limit) || 10 , MAX_LIMIT);
-    const t = VALID_TYPES.includes(type) ? type : "all";
-    return { page: p, limit: l, type: t };
-}
+const parsePositiveInteger = (value, defaultValue, label) => {
+  if (value === undefined || value === null || value === "") {
+    return defaultValue;
+  }
+
+  if (
+    (typeof value !== "string" && typeof value !== "number") ||
+    (typeof value === "string" && !/^[1-9]\d*$/.test(value))
+  ) {
+    throw new ApiError(400, `${label} must be a positive integer`);
+  }
+
+  const parsed = Number(value);
+  if (!Number.isSafeInteger(parsed) || parsed < 1) {
+    throw new ApiError(400, `${label} must be a positive integer`);
+  }
+
+  return parsed;
+};
+
+const validateParams = ({ page, limit, type } = {}) => ({
+  page: parsePositiveInteger(page, 1, "Page"),
+  limit: Math.min(parsePositiveInteger(limit, 10, "Limit"), MAX_LIMIT),
+  type: VALID_TYPES.includes(type) ? type : "all",
+});
 
 
 const activityService = {
@@ -35,38 +53,36 @@ const activityService = {
     return { items, pagination: result.pagination };
   },
 
-  async createInterviewActivity({ userId, interviewId, title, score }) {
-    const exists = await activityRepository.existsByReference(
-      interviewId,
-      "interview",
+  async createInterviewActivity({
+    userId,
+    interviewId,
+    title,
+    score,
+    session = null,
+  }) {
+    return activityRepository.upsertByReference(
+      {
+        user: userId,
+        type: "interview",
+        referenceId: interviewId,
+        title,
+        score,
+      },
+      { session },
     );
-    if (exists)
-      throw new ApiError(400, "Activity already exists for this interview");
-
-    await activityRepository.create({
-      user: userId,
-      type: "interview",
-      referenceId: interviewId,
-      title,
-      score,
-    });
   },
 
-  async createResumeActivity({ userId, resumeId, score }) {
-    const exists = await activityRepository.existsByReference(
-      resumeId,
-      "resume",
+  async createResumeActivity({ userId, resumeId, score, session = null }) {
+    return activityRepository.upsertByReference(
+      {
+        user: userId,
+        type: "resume",
+        referenceId: resumeId,
+        title: "Resume ATS Analysis",
+        score,
+      },
+      { session },
     );
-    if (exists)
-      throw new ApiError(400, "Activity already exists for this resume");
-
-    await activityRepository.create({
-      user: userId,
-      type: "resume",
-      referenceId: resumeId,
-      title: "Resume ATS Analysis",
-      score,
-    });
   },
   async createProgrammingActivity({
     userId,
@@ -75,12 +91,7 @@ const activityService = {
     score,
     language,
   }) {
-    const exists = await activityRepository.existsByReference(
-      submissionId,
-      "programming",
-    );
-    if (exists) return;
-    await activityRepository.create({
+    return activityRepository.upsertByReference({
       user: userId,
       type: "programming",
       referenceId: submissionId,

@@ -1,8 +1,17 @@
 import Activity from "../models/activity.model.js";
 
 const activityRepository = {
-  async create(data) {
-    return Activity.create(data);
+  async upsertByReference(data, { session = null } = {}) {
+    return Activity.findOneAndUpdate(
+      { referenceId: data.referenceId, type: data.type },
+      { $setOnInsert: data },
+      {
+        upsert: true,
+        returnDocument: "after",
+        setDefaultsOnInsert: true,
+        session,
+      },
+    );
   },
 
   async findByUser(userId, { page = 1, limit = 10, type } = {}) {
@@ -27,10 +36,6 @@ const activityRepository = {
         hasPreviousPage: page > 1,
       },
     };
-  },
-
-  async existsByReference(referenceId, type) {
-    return Activity.exists({ referenceId, type });
   },
 };
 

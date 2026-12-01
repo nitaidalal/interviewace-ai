@@ -1,8 +1,8 @@
 import ResumeAnalysis from "../models/resume-analysis.model.js";
 
 const atsRepository = {
-    async create(data){
-        return ResumeAnalysis.create(data);
+    async create(data, { session = null } = {}) {
+        return new ResumeAnalysis(data).save({ session });
     },
 
     async findById(id,userId){
