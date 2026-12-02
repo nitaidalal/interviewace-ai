@@ -11,14 +11,12 @@ import {
   MdOutlineCheckCircle,
   MdOutlineCalendarToday,
 } from "react-icons/md";
-import { getHistory } from "../api/interviewApi.js";
-import { getATSHistory } from "../api/atsApi.js";
+import { getActivities } from "../api/activityApi.js";
 import { CREDIT_COSTS, ROUTES } from "../utils/constants.js";
 
 const MotionLink = Motion.create(Link);
 
 const dateLabel = (value) => new Date(value).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
-const interviewTitle = (s) => s.settings?.mode === "hr" ? "HR interview" : `${s.settings?.role || "Technical"} interview`;
 
 function DashboardPage() {
   const reducedMotion = useReducedMotion();
@@ -34,34 +32,38 @@ function DashboardPage() {
   const [filter, setFilter] = useState("all");
 
   useEffect(() => {
-    let cancelled = false;
-    Promise.allSettled([getHistory(1, 10), getATSHistory(1, 10)]).then(([interviews, resumes]) => {
-      if (cancelled) return;
+    const controller = new AbortController();
+    Promise.allSettled([
+      getActivities({ page: 1, limit: 10, type: "interview", signal: controller.signal }),
+      getActivities({ page: 1, limit: 10, type: "resume", signal: controller.signal }),
+    ]).then(([interviews, resumes]) => {
+      if (controller.signal.aborted) return;
       setData({
         interviews: interviews.status === "fulfilled" ? interviews.value.data.data : null,
         resumes: resumes.status === "fulfilled" ? resumes.value.data.data : null,
       });
       setLoading(false);
     });
-    return () => { cancelled = true; };
+    return () => controller.abort();
   }, [attempt, user?._id]);
 
-  const sessions = data.interviews?.sessions ?? [];
-  const analyses = data.resumes?.analyses ?? [];
-  const scored = sessions.filter((s) => s.status === "completed" && Number.isFinite(s.evaluation?.finalScore));
-  const average = scored.length ? (scored.reduce((sum, s) => sum + s.evaluation.finalScore, 0) / scored.length).toFixed(1) : null;
-  const latestResume = analyses[0];
-  const latestInterview = scored[0];
+  const interviews = data.interviews?.items ?? [];
+  const resumes = data.resumes?.items ?? [];
+  const scored = interviews.filter((item) => Number.isFinite(item.score));
+  // Activity scores are stored out of 100; the interview summary uses /10.
+  const average = scored.length ? (scored.reduce((sum, item) => sum + item.score, 0) / scored.length / 10).toFixed(1) : null;
+  const latestResume = resumes[0];
+  const latestInterview = interviews[0];
   const unavailable = (filter !== "resumes" && !data.interviews) || (filter !== "interviews" && !data.resumes);
   const activities = [
-    ...sessions.map((s) => ({ id: `interview-${s._id}`, type: "interviews", title: interviewTitle(s), date: s.startedAt, status: s.status, score: s.status === "completed" && Number.isFinite(s.evaluation?.finalScore) ? `${s.evaluation.finalScore}/10` : null, href: s.status === "completed" ? `/dashboard/interview/${s._id}/result` : ROUTES.INTERVIEW_HISTORY })),
-    ...analyses.map((a) => ({ id: `resume-${a._id}`, type: "resumes", title: "Resume analysis", date: a.analyzedAt, status: "analyzed", score: `${a.atsScore}/100`, href: `${ROUTES.ATS}?analysis=${a._id}` })),
+    ...interviews.map((item) => ({ id: item.id, type: "interviews", title: item.title, date: item.createdAt, status: "completed", score: Number.isFinite(item.score) ? `${item.score}/100` : null, href: `${ROUTES.INTERVIEW}/${encodeURIComponent(item.referenceId)}/result` })),
+    ...resumes.map((item) => ({ id: item.id, type: "resumes", title: item.title, date: item.createdAt, status: "analyzed", score: Number.isFinite(item.score) ? `${item.score}/100` : null, href: `${ROUTES.ATS}?analysis=${encodeURIComponent(item.referenceId)}` })),
   ].filter((item) => filter === "all" || item.type === filter).sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 5);
   const stats = [
-    { label: "Interviews", value: data.interviews?.total, note: "Total practice sessions", icon: MdOutlineVideoCall },
-    { label: "Average interview score", value: average, suffix: "/10", note: "Completed sessions in your latest 10", icon: MdOutlineTrendingUp },
-    { label: "Resume analyses", value: data.resumes?.total, note: "Total resumes analyzed", icon: MdOutlineDescription },
-    { label: "Latest ATS score", value: latestResume?.atsScore, suffix: "/100", note: latestResume ? `Analyzed on ${dateLabel(latestResume.analyzedAt)}` : "No resume analyzed yet", icon: MdOutlineCheckCircle },
+    { label: "Completed interviews", value: data.interviews?.pagination.totalItems, note: "Saved interview activities", icon: MdOutlineVideoCall },
+    { label: "Average interview score", value: average, suffix: "/10", note: "Your latest 10 interview activities", icon: MdOutlineTrendingUp },
+    { label: "Resume analyses", value: data.resumes?.pagination.totalItems, note: "Saved resume activities", icon: MdOutlineDescription },
+    { label: "Latest ATS score", value: latestResume?.score, suffix: "/100", note: latestResume ? `Analyzed on ${dateLabel(latestResume.createdAt)}` : data.resumes ? "No resume analyzed yet" : "Resume activity unavailable", icon: MdOutlineCheckCircle },
   ];
 
   return (
@@ -219,11 +221,11 @@ function DashboardPage() {
             {stat.label === "Latest ATS score" && latestResume && (
               <div
                 className="mt-3 h-1.5 overflow-hidden rounded-full bg-surface-hover"
-                aria-label={`ATS score ${latestResume.atsScore} out of 100`}
+                aria-label={`ATS score ${latestResume.score} out of 100`}
               >
                 <div
                   className="h-full rounded-full bg-brand-gradient"
-                  style={{ width: `${Math.min(100, Math.max(0, latestResume.atsScore))}%` }}
+                  style={{ width: `${Math.min(100, Math.max(0, latestResume.score ?? 0))}%` }}
                 />
               </div>
             )}
@@ -356,7 +358,7 @@ function DashboardPage() {
           </ul>
           <Link
             className="flex items-center justify-between gap-3 rounded border-t border-border pt-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
-            to={latestInterview ? `/dashboard/interview/${latestInterview._id}/result` : latestResume ? ROUTES.INTERVIEW : ROUTES.ATS}
+            to={latestInterview ? `${ROUTES.INTERVIEW}/${encodeURIComponent(latestInterview.referenceId)}/result` : latestResume ? ROUTES.INTERVIEW : ROUTES.ATS}
           >
             {latestInterview ? "Review latest interview" : latestResume ? "Start an interview" : "Analyze your resume"}
             <MdOutlineArrowForward className="shrink-0" />

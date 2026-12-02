@@ -5,8 +5,5 @@ export const analyzeResume = (formData) =>
     headers: { 'Content-Type': 'multipart/form-data' },
   })
 
-export const getATSHistory = (page = 1, limit = 10) =>
-  axiosInstance.get(`/ats/history?page=${page}&limit=${limit}`)
-
 export const getATSById = (id) =>
   axiosInstance.get(`/ats/${id}`)
