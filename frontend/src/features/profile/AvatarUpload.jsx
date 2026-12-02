@@ -21,10 +21,13 @@ const AvatarUpload = ({ user, uploading, onUpload, onRemove }) => {
     .slice(0, 2);
 
   return (
-    <div className="flex items-center gap-6">
+    <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-6">
       {/* Avatar */}
       <div className="relative group">
-        <Motion.div
+        <Motion.button
+          type="button"
+          disabled={uploading}
+          aria-label={uploading ? "Updating profile photo" : "Choose profile photo"}
           whileHover={{ scale: 1.03 }}
           className="w-24 h-24 rounded-2xl overflow-hidden cursor-pointer"
           onClick={() => !uploading && inputRef.current?.click()}
@@ -58,13 +61,14 @@ const AvatarUpload = ({ user, uploading, onUpload, onRemove }) => {
               <MdOutlineCameraAlt size={24} className="text-white" />
             </div>
           )}
-        </Motion.div>
+        </Motion.button>
 
         <input
           ref={inputRef}
           type="file"
           accept="image/jpeg,image/png,image/webp"
           className="hidden"
+          disabled={uploading}
           onChange={handleFileChange}
         />
       </div>
@@ -72,6 +76,7 @@ const AvatarUpload = ({ user, uploading, onUpload, onRemove }) => {
       {/* Actions */}
       <div className="flex flex-col gap-2">
         <button
+          type="button"
           onClick={() => inputRef.current?.click()}
           disabled={uploading}
           className="flex items-center gap-2 text-sm font-medium transition-colors
@@ -84,6 +89,7 @@ const AvatarUpload = ({ user, uploading, onUpload, onRemove }) => {
 
         {user?.avatar && (
           <button
+            type="button"
             onClick={onRemove}
             disabled={uploading}
             className="flex items-center gap-2 text-sm transition-colors

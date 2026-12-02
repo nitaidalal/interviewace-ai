@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { motion as Motion } from "framer-motion";
 import { MdOutlineSave } from "react-icons/md";
 import { FiUser, FiBook } from "react-icons/fi";
@@ -26,26 +26,17 @@ const ProfileForm = ({
   onRemove,
 }) => {
   const [form, setForm] = useState({
-    name: "",
-    education: "",
-    experienceYears: 0,
-    preferredLanguage: "English",
-    preferredStack: [],
+    name: profile?.name || "",
+    education: profile?.education || "",
+    experienceYears: profile?.experience?.years || 0,
+    preferredLanguage: profile?.preferredLanguage || "English",
+    preferredStack: profile?.preferredStack || [],
   });
 
-  const [experienceLevel, setExperienceLevel] = useState(EXPERIENCE_LEVELS[0]);
-
-  useEffect(() => {
-    if (!profile) return;
-    setForm({
-      name: profile.name || "",
-      education: profile.education || "",
-      experienceYears: profile.experience?.years || 0,
-      preferredLanguage: profile.preferredLanguage || "English",
-      preferredStack: profile.preferredStack || [],
-    });
-    setExperienceLevel(mapYearsToLevel(profile.experience?.years || 0));
-  }, [profile]);
+  // Photo updates must not reset the user's unsaved form fields.
+  const [experienceLevel, setExperienceLevel] = useState(() =>
+    mapYearsToLevel(profile?.experience?.years || 0),
+  );
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -68,6 +59,7 @@ const ProfileForm = ({
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (saving || uploading) return;
     onSave({
       name: form.name,
       education: form.education,
@@ -102,7 +94,7 @@ const ProfileForm = ({
       {/* Avatar Upload */}
       <AvatarUpload
         user={profile}
-        uploading={uploading}
+        uploading={uploading || saving}
         onUpload={onUpload}
         onRemove={onRemove}
       />
@@ -230,7 +222,7 @@ const ProfileForm = ({
 
       {/* Submit */}
       <div className="flex justify-end pt-2">
-        <Button type="submit" loading={saving} className="gap-2">
+        <Button type="submit" loading={saving} disabled={uploading} className="gap-2">
           <MdOutlineSave size={16} />
           Save Changes
         </Button>

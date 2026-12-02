@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import userRepository from "../repositories/user.repository.js";
 import creditService from "./credit.service.js";
 import ApiError from "../utils/ApiError.js";
@@ -17,6 +18,16 @@ const mapYearsToLevel = (years) => {
     (e) => years >= e.minYears && years <= e.maxYears,
   );
   return match?.level ?? "fresher";
+};
+
+// Cloud cleanup should not turn a successful profile update into an error.
+const deleteAvatarImage = async (publicId) => {
+  if (!publicId) return;
+  try {
+    await deleteFromCloudinary(publicId);
+  } catch (error) {
+    console.warn("Avatar image cleanup failed:", error.message);
+  }
 };
 
 const userService = {
@@ -44,25 +55,23 @@ const userService = {
     const user = await userRepository.findById(userId);
     if (!user) throw new ApiError(404, "User not found");
 
-    if (user.avatar) {
-      const oldPublicId = extractPublicId(user.avatar);
-      if (oldPublicId) {
-        await deleteFromCloudinary(oldPublicId).catch(() => {
-          console.warn("⚠️  Failed to delete old avatar from Cloudinary");
-        });
-      }
-    }
-
+    // A unique ID keeps the current photo safe until the new URL is saved.
     const result = await uploadToCloudinary(
       file.buffer,
       "aceinterviewai/avatars",
-      `user_${userId}`,
+      `user_${userId}_${randomUUID()}`,
     );
 
-    const updated = await userRepository.updateAvatar(
-      userId,
-      result.secure_url,
-    );
+    let updated;
+    try {
+      updated = await userRepository.updateAvatar(userId, result.secure_url);
+      if (!updated) throw new ApiError(404, "User not found");
+    } catch (error) {
+      await deleteAvatarImage(result.public_id);
+      throw error;
+    }
+
+    await deleteAvatarImage(extractPublicId(user.avatar));
     return updated;
   },
 
@@ -72,14 +81,10 @@ const userService = {
 
     if (!user.avatar) throw new ApiError(400, "No avatar to remove");
 
-    const publicId = extractPublicId(user.avatar);
-    if (publicId) {
-      await deleteFromCloudinary(publicId).catch(() => {
-        console.warn("⚠️  Failed to delete avatar from Cloudinary");
-      });
-    }
-
+    // Clear the database first so a failed save leaves the current image intact.
     const updated = await userRepository.removeAvatar(userId);
+    if (!updated) throw new ApiError(404, "User not found");
+    await deleteAvatarImage(extractPublicId(user.avatar));
     return updated;
   },
 

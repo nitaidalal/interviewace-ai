@@ -57,6 +57,7 @@ const ProfilePage = () => {
         {/* Profile form — takes 2 cols */}
         <div className="lg:col-span-2">
           <ProfileForm
+            key={profile?._id}
             profile={profile}
             saving={saving}
             uploading={uploadingAvatar}

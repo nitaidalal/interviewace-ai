@@ -66,6 +66,15 @@ const useProfile = () => {
   };
 
   const handleUploadAvatar = async (file) => {
+    if (uploadingAvatar || saving) return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      toast.error("Please choose a JPEG, PNG, or WebP image.");
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error("Please choose an image smaller than or equal to 2 MB.");
+      return;
+    }
     setUploadingAvatar(true);
     try {
       const formData = new FormData();
@@ -83,6 +92,7 @@ const useProfile = () => {
   };
 
   const handleRemoveAvatar = async () => {
+    if (uploadingAvatar || saving) return;
     setUploadingAvatar(true);
     try {
       const res = await removeAvatar();
