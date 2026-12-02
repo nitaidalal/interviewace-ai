@@ -309,10 +309,10 @@ function DashboardPage() {
             )}
           </div>
           <div className="flex flex-wrap justify-between gap-3 p-4 sm:px-5">
-            <Link to={ROUTES.INTERVIEW_HISTORY} className="inline-flex items-center gap-2 rounded text-xs focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
+            <Link to={`${ROUTES.HISTORY}?type=interview`} className="inline-flex items-center gap-2 rounded text-xs focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
               Interview history <MdOutlineArrowForward />
             </Link>
-            <Link to={`${ROUTES.ATS}?history=1`} className="inline-flex items-center gap-2 rounded text-xs focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
+            <Link to={`${ROUTES.HISTORY}?type=resume`} className="inline-flex items-center gap-2 rounded text-xs focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
               Resume history <MdOutlineArrowForward />
             </Link>
           </div>

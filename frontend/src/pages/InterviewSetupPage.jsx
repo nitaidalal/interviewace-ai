@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { useNavigate } from "react-router-dom";
+import { motion as Motion, AnimatePresence } from "framer-motion";
 import { useSelector } from "react-redux";
 import SetupStepper from "../features/interview/setup/SetupStepper.jsx";
 import ModeSelector from "../features/interview/setup/ModeSelector.jsx";
@@ -14,7 +13,6 @@ import ResumeUpload from "../features/interview/setup/ResumeUpload.jsx";
 import InterviewSummary from "../features/interview/setup/interviewSummary.jsx";
 import Button from "../components/ui/Button.jsx";
 import useInterview from "../hooks/useInterview.js";
-import { ROUTES } from "../utils/constants.js";
 
 const STEPS = {
   MODE: 1,
@@ -43,7 +41,6 @@ const slideVariants = {
 };
 
 const InterviewSetupPage = () => {
-  const navigate = useNavigate();
   const user = useSelector((state) => state.auth.user);
   const isPro = user?.subscription?.plan === "pro";
   const { startInterview, status } = useInterview();
@@ -68,11 +65,6 @@ const InterviewSetupPage = () => {
   const goNext = () => {
     setDirection(1);
     setStep((s) => s + 1);
-  };
-
-  const goPrev = () => {
-    setDirection(-1);
-    setStep((s) => s - 1);
   };
 
   // Skip Role and Stack for HR
@@ -204,19 +196,13 @@ const InterviewSetupPage = () => {
             Configure your AI mock interview session
           </p>
         </div>
-        <Button
-          variant="primary"
-          onClick={() => navigate(ROUTES.INTERVIEW_HISTORY)}
-        >
-          View History
-        </Button>
       </div>
 
       {/* Stepper */}
       <SetupStepper currentStep={step} mode={form.mode} />
 
       {/* Step title */}
-      <motion.h2
+      <Motion.h2
         key={step}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
@@ -224,11 +210,11 @@ const InterviewSetupPage = () => {
         style={{ color: "var(--color-text-primary)" }}
       >
         {stepTitles[step]}
-      </motion.h2>
+      </Motion.h2>
 
       {/* Step content */}
       <AnimatePresence mode="wait" custom={direction}>
-        <motion.div
+        <Motion.div
           key={step}
           custom={direction}
           variants={slideVariants}
@@ -328,7 +314,7 @@ const InterviewSetupPage = () => {
               isPro={isPro}
             />
           )}
-        </motion.div>
+        </Motion.div>
       </AnimatePresence>
 
       {/* Navigation buttons — hidden on resume + summary steps */}

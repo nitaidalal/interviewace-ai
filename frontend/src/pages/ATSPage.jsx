@@ -1,49 +1,42 @@
-import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useEffect } from "react";
+import { Link, Navigate, useSearchParams } from "react-router-dom";
 import {motion as  Motion, AnimatePresence } from "framer-motion";
-import { MdOutlineRefresh, MdOutlineHistory } from "react-icons/md";
+import { MdOutlineRefresh } from "react-icons/md";
 import { HiSparkles } from "react-icons/hi2";
 import useATS from "../hooks/useATS.js";
 import ResumeDropzone from "../features/ats/ResumeDropzone.jsx";
 import ATSScoreRing from "../features/ats/ATSScoreRing.jsx";
 import ATSReportGrid from "../features/ats/ATSReportGrid.jsx";
 import ATSInsights from "../features/ats/ATSInsights.jsx";
-import ATSHistoryList from "../features/ats/ATSHistoryList.jsx";
 import ATSDisclaimer from "../features/ats/ATSDisclaimer.jsx";
 import Spinner from "../components/ui/Spinner.jsx";
 import Button from "../components/ui/Button.jsx";
+import { ROUTES } from "../utils/constants.js";
 
 const ATSPage = () => {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const analysisId = searchParams.get("analysis");
   const {
     analysis,
-    history,
-    total,
     loading,
-    historyLoading,
     analyzing,
     analyze,
-    fetchHistory,
     fetchById,
     reset,
   } = useATS();
-
-  const [showHistory, setShowHistory] = useState(() => searchParams.get("history") === "1");
-
-  useEffect(() => {
-    fetchHistory(1);
-  }, [fetchHistory]);
 
   useEffect(() => {
     if (analysisId) fetchById(analysisId);
   }, [analysisId, fetchById]);
 
-  const handleSelectHistory = async (id) => {
-    await fetchById(id);
-    setShowHistory(false);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+  const handleReset = () => {
+    setSearchParams({});
+    reset();
   };
+
+  if (searchParams.get("history") === "1") {
+    return <Navigate to={`${ROUTES.HISTORY}?type=resume`} replace />;
+  }
 
   return (
     <Motion.div
@@ -52,6 +45,11 @@ const ATSPage = () => {
       className="max-w-5xl mx-auto flex flex-col gap-6 px-4 py-6"
     >
       {/* Page header */}
+      {analysisId && (
+        <Link to={`${ROUTES.HISTORY}?type=resume`} className="w-fit rounded text-sm font-medium text-primary underline underline-offset-4">
+          Back to history
+        </Link>
+      )}
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
           <h1
@@ -74,53 +72,18 @@ const ATSPage = () => {
             <Button
               variant="secondary"
               size="sm"
-              onClick={reset}
+              onClick={handleReset}
               className="gap-1.5"
             >
               <MdOutlineRefresh size={15} />
               Analyze New
             </Button>
           )}
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => setShowHistory((v) => !v)}
-            className="gap-1.5"
-          >
-            <MdOutlineHistory size={15} />
-            History {total > 0 && `(${total})`}
-          </Button>
         </div>
       </div>
 
       {/* Disclaimer */}
       <ATSDisclaimer />
-
-      {/* History panel */}
-      <AnimatePresence>
-        {showHistory && (
-          <Motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            className="overflow-hidden"
-          >
-            <div className="flex flex-col gap-3">
-              <h3
-                className="text-sm font-semibold"
-                style={{ color: "var(--color-text-primary)" }}
-              >
-                Previous Analyses
-              </h3>
-              <ATSHistoryList
-                history={history}
-                onSelect={handleSelectHistory}
-                loading={historyLoading}
-              />
-            </div>
-          </Motion.div>
-        )}
-      </AnimatePresence>
 
       {/* Main content */}
       <AnimatePresence mode="wait">
@@ -235,7 +198,7 @@ const ATSPage = () => {
 
             {/* Analyze another */}
             <div className="flex justify-center pb-4">
-              <Button variant="secondary" onClick={reset} className="gap-2">
+              <Button variant="secondary" onClick={handleReset} className="gap-2">
                 <MdOutlineRefresh size={16} />
                 Analyze Another Resume
               </Button>

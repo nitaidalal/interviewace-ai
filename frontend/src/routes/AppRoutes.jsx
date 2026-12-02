@@ -22,9 +22,7 @@ const InterviewSessionPage = lazy(
 const InterviewResultPage = lazy(
   () => import("../pages/InterviewResultPage.jsx"),
 );
-const InterviewHistoryPage = lazy(
-  () => import("../pages/InterviewHistoryPage.jsx"),
-);
+const HistoryPage = lazy(() => import("../pages/HistoryPage.jsx"));
 const ATSPage = lazy(() => import("../pages/ATSPage.jsx"));
 const BillingPage = lazy(() => import("../pages/BillingPage.jsx"));
 
@@ -81,14 +79,11 @@ const AppRoutes = () => {
           <Route path={ROUTES.DASHBOARD} element={<DashboardPage />} />
           <Route path={ROUTES.INTERVIEW} element={<InterviewSetupPage />} />
           <Route path={ROUTES.PROFILE} element={<ProfilePage />} />
+          <Route path={ROUTES.HISTORY} element={<HistoryPage />} />
           <Route
             path={ROUTES.INTERVIEW_HISTORY}
-            element={<InterviewHistoryPage />}
+            element={<Navigate to={`${ROUTES.HISTORY}?type=interview`} replace />}
           />
-          {/* <Route
-            path="/dashboard/interview/history"
-            element={<InterviewHistoryPage />}
-          /> */}
 
           {/* Billing — Phase 6 */}
           <Route

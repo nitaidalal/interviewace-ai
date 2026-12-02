@@ -9,6 +9,7 @@ import {
   MdOutlineLogout,
   MdOutlineWorkspacePremium,
   MdOutlineReceiptLong,
+  MdOutlineHistory,
 } from "react-icons/md";
 import useAuth from "../../hooks/useAuth.js";
 import useTheme from "../../hooks/useTheme.js";
@@ -20,6 +21,7 @@ const navItems = [
   { label: "Dashboard", href: ROUTES.DASHBOARD, icon: MdDashboard, end: true },
   { label: "AI Interview", href: ROUTES.INTERVIEW, icon: MdOutlineVideoCall },
   { label: "ATS Analyzer", href: ROUTES.ATS, icon: MdOutlineDescription },
+  { label: "History", href: ROUTES.HISTORY, icon: MdOutlineHistory },
   { label: "Profile", href: ROUTES.PROFILE, icon: MdOutlinePerson },
   { label: "Billing", href: ROUTES.BILLING, icon: MdOutlineReceiptLong },
 ];

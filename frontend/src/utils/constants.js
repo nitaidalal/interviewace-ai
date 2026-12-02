@@ -6,6 +6,7 @@ export const ROUTES = {
   REGISTER: "/register",
   DASHBOARD: "/dashboard",
   INTERVIEW: "/dashboard/interview",
+  HISTORY: "/dashboard/history",
   INTERVIEW_HISTORY: "/interview/history",
   PROGRAMMING: "/dashboard/programming",
   ATS: "/dashboard/ats",

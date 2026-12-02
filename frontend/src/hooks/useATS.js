@@ -1,14 +1,11 @@
 import { useState, useCallback } from "react";
 import toast from "react-hot-toast";
-import { analyzeResume, getATSHistory, getATSById } from "../api/atsApi.js";
+import { analyzeResume, getATSById } from "../api/atsApi.js";
 import { parseApiError } from "../utils/errorParser.js";
 
 const useATS = () => {
   const [analysis, setAnalysis] = useState(null);
-  const [history, setHistory] = useState([]);
-  const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
-  const [historyLoading, setHistoryLoading] = useState(false);
   const [analyzing, setAnalyzing] = useState(false);
 
   const analyze = useCallback(async (file) => {
@@ -24,20 +21,6 @@ const useATS = () => {
       toast.error(parseApiError(err));
     } finally {
       setAnalyzing(false);
-    }
-  }, []);
-
-  const fetchHistory = useCallback(async (page = 1) => {
-    setHistoryLoading(true);
-    try {
-      const res = await getATSHistory(page);
-      const data = res.data.data;
-      setHistory(data.analyses);
-      setTotal(data.total);
-    } catch (err) {
-      toast.error(parseApiError(err));
-    } finally {
-      setHistoryLoading(false);
     }
   }, []);
 
@@ -59,13 +42,9 @@ const useATS = () => {
 
   return {
     analysis,
-    history,
-    total,
     loading,
-    historyLoading,
     analyzing,
     analyze,
-    fetchHistory,
     fetchById,
     reset,
   };
