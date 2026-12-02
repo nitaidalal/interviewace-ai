@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { HiSparkles } from "react-icons/hi2";
+import BrandLogo from "../../components/ui/BrandLogo.jsx";
 import { APP_NAME, ROUTES } from "../../utils/constants.js";
 
 const footerLinks = {
@@ -33,10 +33,7 @@ const FooterSection = () => {
           {/* Brand */}
           <div className="col-span-2 md:col-span-1">
             <Link to={ROUTES.HOME} className="flex items-center gap-2 mb-4">
-              <div className="w-8 h-8 rounded-lg bg-brand-gradient flex items-center justify-center">
-                <HiSparkles className="text-white text-sm" />
-              </div>
-              <span className="font-bold text-gradient">{APP_NAME}</span>
+              <BrandLogo className="w-48 max-w-full h-auto" />
             </Link>
             <p
               className="text-sm leading-relaxed"

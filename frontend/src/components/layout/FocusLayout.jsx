@@ -1,10 +1,10 @@
 import { useCallback, useState } from "react";
 import { Outlet, useNavigate, useLocation } from "react-router-dom";
 import { motion as Motion } from "framer-motion";
-import { HiSparkles } from "react-icons/hi2";
+import BrandLogo from "../ui/BrandLogo.jsx";
 import { MdOutlineClose } from "react-icons/md";
 import { HiArrowLeft } from "react-icons/hi";
-import { APP_NAME, ROUTES } from "../../utils/constants.js";
+import { ROUTES } from "../../utils/constants.js";
 
 const FocusLayout = () => {
   const navigate = useNavigate();
@@ -39,17 +39,15 @@ const FocusLayout = () => {
         }}
       >
         {/* Logo */}
-        <div
-          className="flex items-center gap-2 cursor-pointer"
+        <button
+          type="button"
+          aria-label="Go to dashboard"
+          className="flex items-center cursor-pointer rounded-lg shrink-0"
           onClick={handleExit}
         >
-          <div className="w-7 h-7 rounded-lg bg-brand-gradient flex items-center justify-center">
-            <HiSparkles className="text-white text-xs" />
-          </div>
-          <span className="font-bold text-sm text-gradient hidden sm:block">
-            {APP_NAME}
-          </span>
-        </div>
+          <BrandLogo iconOnly className="w-9 h-9 sm:hidden" />
+          <BrandLogo className="hidden w-36 h-auto sm:block" />
+        </button>
 
         {/* Center label — session only */}
         {isSessionPage && (

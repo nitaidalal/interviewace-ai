@@ -14,7 +14,8 @@ import {
 import useAuth from "../../hooks/useAuth.js";
 import useTheme from "../../hooks/useTheme.js";
 import { MdOutlineLightMode, MdOutlineDarkMode } from "react-icons/md";
-import { APP_NAME, ROUTES } from "../../utils/constants.js";
+import { ROUTES } from "../../utils/constants.js";
+import BrandLogo from "../ui/BrandLogo.jsx";
 import { useSelector } from "react-redux";
 
 const navItems = [
@@ -67,22 +68,17 @@ const Sidebar = ({ collapsed, setCollapsed, compact = false }) => {
             className="flex items-center gap-2 cursor-pointer rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
             aria-label="Go to dashboard"
           >
-            <div className="w-8 h-8 rounded-lg bg-brand-gradient flex items-center justify-center shrink-0 shadow-sm">
-              <HiSparkles className="text-white text-sm" />
-            </div>
-            <span className="font-bold text-sm text-gradient whitespace-nowrap">
-              {APP_NAME}
-            </span>
+            <BrandLogo className="w-44 h-auto" />
           </Motion.button>
         )}
         {collapsed && (
           <button
             type="button"
             onClick={() => navigate(ROUTES.DASHBOARD)}
-            className="w-8 h-8 rounded-lg bg-brand-gradient flex items-center justify-center mx-auto cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+            className="w-10 h-10 rounded-lg flex items-center justify-center mx-auto cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
             aria-label="Go to dashboard"
           >
-            <HiSparkles className="text-white text-xs" />
+            <BrandLogo iconOnly className="w-10 h-10" />
           </button>
         )}
       </div>

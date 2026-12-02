@@ -3,10 +3,10 @@ import { Link, useNavigate } from "react-router-dom";
 import { motion as Motion, AnimatePresence } from "framer-motion";
 import { useSelector } from "react-redux";
 import { HiMenuAlt3, HiX } from "react-icons/hi";
-import { HiSparkles } from "react-icons/hi2";
+import BrandLogo from "../ui/BrandLogo.jsx";
 import useTheme from "../../hooks/useTheme.js";
 import Button from "../ui/Button.jsx";
-import { APP_NAME, ROUTES, NAV_LINKS } from "../../utils/constants.js";
+import { ROUTES, NAV_LINKS } from "../../utils/constants.js";
 import { MdOutlineLightMode, MdOutlineDarkMode } from "react-icons/md";
 
 const PublicNavbar = () => {
@@ -48,12 +48,7 @@ const PublicNavbar = () => {
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
           <Link to={ROUTES.HOME} className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-brand-gradient">
-              <HiSparkles className="text-white text-sm" />
-            </div>
-            <span className="font-bold text-lg text-gradient">
-              {APP_NAME}
-            </span>
+            <BrandLogo className="w-40 h-auto sm:w-42" />
           </Link>
 
           {/* Desktop Nav */}
