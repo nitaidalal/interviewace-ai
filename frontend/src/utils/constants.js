@@ -1,4 +1,4 @@
-export const APP_NAME = "InterviewAceAi";
+export const APP_NAME = "InterviewAceAI";
 
 export const ROUTES = {
   HOME: "/",

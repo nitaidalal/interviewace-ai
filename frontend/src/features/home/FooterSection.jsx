@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { HiSparkles } from "react-icons/hi2";
-import { ROUTES } from "../../utils/constants.js";
+import { APP_NAME, ROUTES } from "../../utils/constants.js";
 
 const footerLinks = {
   Product: [
@@ -36,7 +36,7 @@ const FooterSection = () => {
               <div className="w-8 h-8 rounded-lg bg-brand-gradient flex items-center justify-center">
                 <HiSparkles className="text-white text-sm" />
               </div>
-              <span className="font-bold text-gradient">AceInterviewAI</span>
+              <span className="font-bold text-gradient">{APP_NAME}</span>
             </Link>
             <p
               className="text-sm leading-relaxed"
@@ -84,7 +84,7 @@ const FooterSection = () => {
           style={{ borderTop: "1px solid var(--color-border)" }}
         >
           <p className="text-sm" style={{ color: "var(--color-text-muted)" }}>
-            © {new Date().getFullYear()} AceInterviewAI. All rights reserved.
+            © {new Date().getFullYear()} {APP_NAME}. All rights reserved.
           </p>
           <p className="text-sm" style={{ color: "var(--color-text-muted)" }}>
             Built with ❤️ for developers

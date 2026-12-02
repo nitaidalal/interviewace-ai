@@ -17,6 +17,8 @@ import { setUser } from "../redux/slices/authSlice.js";
 
 import { parseApiError } from "../utils/errorParser.js";
 
+import { APP_NAME } from "../utils/constants.js";
+
 import loadRazorpay from "../utils/loadRazorpay.js";
 
 const usePayment = () => {
@@ -171,7 +173,7 @@ const usePayment = () => {
 
         currency: order.currency,
 
-        name: "InterviewAce-AI",
+        name: APP_NAME,
 
         description: order.planName,
 

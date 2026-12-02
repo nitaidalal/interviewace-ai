@@ -14,7 +14,7 @@ import {
 import useAuth from "../../hooks/useAuth.js";
 import useTheme from "../../hooks/useTheme.js";
 import { MdOutlineLightMode, MdOutlineDarkMode } from "react-icons/md";
-import { ROUTES } from "../../utils/constants.js";
+import { APP_NAME, ROUTES } from "../../utils/constants.js";
 import { useSelector } from "react-redux";
 
 const navItems = [
@@ -71,7 +71,7 @@ const Sidebar = ({ collapsed, setCollapsed, compact = false }) => {
               <HiSparkles className="text-white text-sm" />
             </div>
             <span className="font-bold text-sm text-gradient whitespace-nowrap">
-              AceInterviewAI
+              {APP_NAME}
             </span>
           </Motion.button>
         )}

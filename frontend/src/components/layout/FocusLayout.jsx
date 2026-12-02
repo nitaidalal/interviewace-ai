@@ -4,7 +4,7 @@ import { motion as Motion } from "framer-motion";
 import { HiSparkles } from "react-icons/hi2";
 import { MdOutlineClose } from "react-icons/md";
 import { HiArrowLeft } from "react-icons/hi";
-import { ROUTES } from "../../utils/constants.js";
+import { APP_NAME, ROUTES } from "../../utils/constants.js";
 
 const FocusLayout = () => {
   const navigate = useNavigate();
@@ -47,7 +47,7 @@ const FocusLayout = () => {
             <HiSparkles className="text-white text-xs" />
           </div>
           <span className="font-bold text-sm text-gradient hidden sm:block">
-            AceInterviewAI
+            {APP_NAME}
           </span>
         </div>
 

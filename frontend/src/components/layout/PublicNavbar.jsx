@@ -6,7 +6,7 @@ import { HiMenuAlt3, HiX } from "react-icons/hi";
 import { HiSparkles } from "react-icons/hi2";
 import useTheme from "../../hooks/useTheme.js";
 import Button from "../ui/Button.jsx";
-import { ROUTES, NAV_LINKS } from "../../utils/constants.js";
+import { APP_NAME, ROUTES, NAV_LINKS } from "../../utils/constants.js";
 import { MdOutlineLightMode, MdOutlineDarkMode } from "react-icons/md";
 
 const PublicNavbar = () => {
@@ -52,7 +52,7 @@ const PublicNavbar = () => {
               <HiSparkles className="text-white text-sm" />
             </div>
             <span className="font-bold text-lg text-gradient">
-              AceInterviewAI
+              {APP_NAME}
             </span>
           </Link>
 

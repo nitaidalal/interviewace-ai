@@ -4,14 +4,14 @@ import { cloudinary } from "../src/config/cloudinary.js";
 import userRepository from "../src/repositories/user.repository.js";
 import userService from "../src/services/user.service.js";
 
-const oldId = "aceinterviewai/avatars/old-photo";
+const oldId = "interviewaceai/avatars/old-photo";
 const oldUrl = `https://res.cloudinary.com/demo/image/upload/v123/${oldId}.jpg`;
 const file = { buffer: Buffer.from("test image") };
 
 function setup(t, { uploadError, saveError, cleanupError } = {}) {
   const calls = [];
   const uploaded = {
-    public_id: "aceinterviewai/avatars/new-photo",
+    public_id: "interviewaceai/avatars/new-photo",
     secure_url: "https://example.com/new-photo.jpg",
   };
   t.mock.method(userRepository, "findById", async () => ({ avatar: oldUrl }));

@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🎯 AceInterviewAI
+# 🎯 InterviewAceAI
 
 ### *Practice interviews with an AI that never gets tired, never judges, and never says "we'll get back to you."*
 
@@ -46,7 +46,7 @@ per-answer feedback, resume ATS analysis, language quizzes, and a credit wallet.
 
 ## 🤔 What Is This?
 
-**AceInterviewAI** is a full-stack web app where you can practice software engineering
+**InterviewAceAI** is a full-stack web app where you can practice software engineering
 interviews against an AI interviewer.
 
 You pick an interview type (HR or Technical), a role, a tech stack, your experience level and a
@@ -76,7 +76,7 @@ Because interview prep today looks like this:
 | Paid mock interview services | Your wallet cries |
 | YouTube videos | You watch. You don't answer. |
 
-AceInterviewAI fills the gap: **a realistic, adaptive, spoken, timed interview**, available
+InterviewAceAI fills the gap: **a realistic, adaptive, spoken, timed interview**, available
 at 3 AM, with feedback after every answer.
 
 > ⚠️ This is **not** a LeetCode clone. There are no hidden test cases and no competitive
@@ -351,7 +351,7 @@ api/        → every Axios call lives here, never inside components
 ## 📁 Project Structure
 
 ```text
-aceinterviewai/
+interviewaceai/
 ├── backend/
 │   ├── seeds/
 │   │   └── adminSeed.js
@@ -491,8 +491,8 @@ Authentication uses an **httpOnly cookie**, so send requests with credentials.
 
 ### 1️⃣ Clone
 ```bash
-git clone https://github.com/your-username/aceinterviewai.git
-cd aceinterviewai
+git clone https://github.com/your-username/interviewaceai.git
+cd interviewaceai
 ```
 
 ### 2️⃣ Backend
@@ -543,7 +543,7 @@ NODE_ENV=development
 CLIENT_URL=http://localhost:5173
 
 # Database
-MONGODB_URI=mongodb+srv://<user>:<password>@cluster.mongodb.net/aceinterviewai
+MONGODB_URI=mongodb+srv://<user>:<password>@cluster.mongodb.net/interviewaceai
 
 # Auth
 JWT_SECRET=a_long_random_secret_at_least_32_characters
@@ -561,7 +561,7 @@ CLOUDINARY_API_KEY=your_key
 CLOUDINARY_API_SECRET=your_secret
 
 # Admin seed
-ADMIN_SEED_EMAIL=admin@aceinterviewai.com
+ADMIN_SEED_EMAIL=admin@interviewaceai.com
 ADMIN_SEED_PASSWORD=change_me_please
 
 # Payments (when Phase 6 lands)

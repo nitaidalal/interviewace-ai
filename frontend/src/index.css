@@ -133,6 +133,10 @@
     border-radius: 0.75rem;
   }
 
+}
+
+/* Default input styles allow Tailwind spacing utilities to override them. */
+@layer components {
   .input-base {
     width: 100%;
     background-color: var(--color-surface-hover);

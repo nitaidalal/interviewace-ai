@@ -58,7 +58,7 @@ const userService = {
     // A unique ID keeps the current photo safe until the new URL is saved.
     const result = await uploadToCloudinary(
       file.buffer,
-      "aceinterviewai/avatars",
+      "interviewaceai/avatars",
       `user_${userId}_${randomUUID()}`,
     );
 
