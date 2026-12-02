@@ -1,5 +1,6 @@
 import { lazy, Suspense } from "react";
-import { Routes, Route, Navigate } from "react-router-dom";
+import { useSelector } from "react-redux";
+import { Routes, Route, Navigate, Outlet } from "react-router-dom";
 import { ROUTES } from "../utils/constants.js";
 import ProtectedRoute from "./ProtectedRoute.jsx";
 import Spinner from "../components/ui/Spinner.jsx";
@@ -54,18 +55,26 @@ const PageLoader = () => (
 );
 
 const AppRoutes = () => {
+  const { isAuthenticated, isLoading } = useSelector((state) => state.auth);
+
+  if (isLoading) return <PageLoader />;
+
   return (
     <Suspense fallback={<PageLoader />}>
       <Routes>
         {/* ── Public routes (with Navbar) ── */}
-        <Route element={<PublicLayout />}>
-          <Route path={ROUTES.HOME} element={<HomePage />} />
-        </Route>
+        <Route
+          element={isAuthenticated ? <Navigate to={ROUTES.DASHBOARD} replace /> : <Outlet />}
+        >
+          <Route element={<PublicLayout />}>
+            <Route path={ROUTES.HOME} element={<HomePage />} />
+          </Route>
 
-        {/* Standalone auth routes */}
-        <Route element={<AuthScreen />}>
-          <Route path={ROUTES.LOGIN} element={<LoginPage />} />
-          <Route path={ROUTES.REGISTER} element={<RegisterPage />} />
+          {/* Standalone auth routes */}
+          <Route element={<AuthScreen />}>
+            <Route path={ROUTES.LOGIN} element={<LoginPage />} />
+            <Route path={ROUTES.REGISTER} element={<RegisterPage />} />
+          </Route>
         </Route>
 
         {/* ── Dashboard routes (with Sidebar) ── */}
@@ -78,6 +87,7 @@ const AppRoutes = () => {
         >
           <Route path={ROUTES.DASHBOARD} element={<DashboardPage />} />
           <Route path={ROUTES.INTERVIEW} element={<InterviewSetupPage />} />
+          <Route path={ROUTES.ATS} element={<ATSPage />} />
           <Route path={ROUTES.PROFILE} element={<ProfilePage />} />
           <Route path={ROUTES.HISTORY} element={<HistoryPage />} />
           <Route
@@ -108,12 +118,6 @@ const AppRoutes = () => {
           <Route
             path="/dashboard/interview/:id/result"
             element={<InterviewResultPage />}
-          />
-
-          {/* ATS Analyzer — Phase 4 */}
-          <Route
-            path={ROUTES.ATS}
-            element={<ATSPage />}
           />
 
           {/* Programming — Phase 5 */}
